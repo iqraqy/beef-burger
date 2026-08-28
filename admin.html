@@ -1,0 +1,1059 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="UTF-8"/>
+<meta name="viewport" content="width=device-width,initial-scale=1.0"/>
+<title>لوحة تحكم — BEEF BURGER</title>
+<link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;600;700;900&family=Bebas+Neue&display=swap" rel="stylesheet"/>
+<style>
+*,*::before,*::after{box-sizing:border-box;margin:0;padding:0}
+:root{
+  --red:#E8272A;--red-dim:rgba(232,39,42,.12);
+  --gold:#FFB800;--gold-dim:rgba(255,184,0,.12);
+  --green:#22c55e;--green-dim:rgba(34,197,94,.12);
+  --blue:#3b82f6;--blue-dim:rgba(59,130,246,.12);
+  --orange:#FF6B00;
+  --bg:#0a0a0a;--surface:#111;--card:#181818;--border:rgba(255,255,255,.07);
+  --text:#f0ede8;--muted:#777;--subtle:#333;
+  --font:'Cairo',sans-serif;
+}
+html{scroll-behavior:smooth}
+body{font-family:var(--font);background:var(--bg);color:var(--text);min-height:100vh;display:flex}
+
+/* ===== SIDEBAR ===== */
+.sidebar{
+  width:240px;min-height:100vh;background:var(--surface);
+  border-left:1px solid var(--border);
+  display:flex;flex-direction:column;
+  position:sticky;top:0;height:100vh;flex-shrink:0;
+}
+.sidebar-logo{
+  padding:1.4rem 1.2rem;
+  border-bottom:1px solid var(--border);
+  display:flex;align-items:center;gap:.8rem;
+}
+.sidebar-logo img{width:40px;height:40px;border-radius:50%;object-fit:cover;border:2px solid var(--red)}
+.sidebar-logo span{font-size:1rem;font-weight:900;color:var(--gold);letter-spacing:1px}
+
+.nav-section{padding:.8rem 0}
+.nav-label{font-size:.65rem;letter-spacing:2px;text-transform:uppercase;color:var(--muted);padding:.4rem 1.2rem .2rem}
+.nav-item{
+  display:flex;align-items:center;gap:.75rem;
+  padding:.65rem 1.2rem;cursor:pointer;
+  color:var(--muted);font-size:.88rem;font-weight:600;
+  transition:all .15s;border-right:3px solid transparent;
+}
+.nav-item:hover{color:var(--text);background:rgba(255,255,255,.04)}
+.nav-item.active{color:var(--text);background:var(--red-dim);border-right-color:var(--red)}
+.nav-item .icon{font-size:1.1rem;width:20px;text-align:center}
+.nav-badge{margin-right:auto;background:var(--red);color:#fff;font-size:.65rem;font-weight:700;padding:.15rem .45rem;border-radius:10px}
+
+.sidebar-footer{margin-top:auto;padding:1rem 1.2rem;border-top:1px solid var(--border)}
+.store-status{display:flex;align-items:center;justify-content:space-between;margin-bottom:.8rem}
+.store-status span{font-size:.82rem;font-weight:600}
+.toggle{position:relative;width:44px;height:24px;cursor:pointer}
+.toggle input{opacity:0;width:0;height:0}
+.toggle-slider{position:absolute;inset:0;background:#333;border-radius:24px;transition:.3s}
+.toggle-slider::before{content:'';position:absolute;width:18px;height:18px;background:#fff;border-radius:50%;bottom:3px;right:3px;transition:.3s}
+.toggle input:checked+.toggle-slider{background:var(--green)}
+.toggle input:checked+.toggle-slider::before{transform:translateX(-20px)}
+
+/* ===== MAIN ===== */
+.main{flex:1;display:flex;flex-direction:column;overflow:hidden}
+
+/* TOPBAR */
+.topbar{
+  background:var(--surface);border-bottom:1px solid var(--border);
+  padding:.9rem 2rem;display:flex;align-items:center;gap:1rem;
+  position:sticky;top:0;z-index:50;
+}
+.topbar h1{font-size:1.15rem;font-weight:700;flex:1}
+.topbar-actions{display:flex;align-items:center;gap:.75rem}
+.search-box{
+  background:var(--card);border:1px solid var(--border);
+  color:var(--text);font-family:var(--font);font-size:.85rem;
+  padding:.5rem 1rem;border-radius:8px;outline:none;width:220px;
+  transition:border-color .2s;
+}
+.search-box:focus{border-color:var(--red)}
+.search-box::placeholder{color:var(--muted)}
+.btn{display:inline-flex;align-items:center;gap:.4rem;font-family:var(--font);font-weight:700;font-size:.85rem;padding:.55rem 1.1rem;border-radius:8px;border:none;cursor:pointer;transition:all .2s}
+.btn-primary{background:var(--red);color:#fff}
+.btn-primary:hover{background:#c81f22;transform:translateY(-1px)}
+.btn-ghost{background:rgba(255,255,255,.06);color:var(--text);border:1px solid var(--border)}
+.btn-ghost:hover{background:rgba(255,255,255,.1)}
+.btn-sm{font-size:.78rem;padding:.4rem .85rem}
+.btn-icon{width:36px;height:36px;padding:0;justify-content:center;border-radius:8px}
+
+/* CONTENT */
+.content{flex:1;padding:1.8rem 2rem;overflow-y:auto}
+
+/* ===== TABS ===== */
+.tabs{display:flex;gap:.3rem;margin-bottom:1.8rem;border-bottom:1px solid var(--border);padding-bottom:0}
+.tab{padding:.65rem 1.2rem;cursor:pointer;font-weight:700;font-size:.88rem;color:var(--muted);border-bottom:2px solid transparent;margin-bottom:-1px;transition:all .2s;display:flex;align-items:center;gap:.4rem}
+.tab:hover{color:var(--text)}
+.tab.active{color:var(--red);border-bottom-color:var(--red)}
+.tab-count{background:var(--red-dim);color:var(--red);font-size:.7rem;padding:.1rem .4rem;border-radius:8px}
+
+/* PANELS */
+.panel{display:none}
+.panel.active{display:block}
+
+/* ===== STATS ROW ===== */
+.stats-row{display:grid;grid-template-columns:repeat(4,1fr);gap:1rem;margin-bottom:1.8rem}
+.stat-card{background:var(--card);border:1px solid var(--border);border-radius:12px;padding:1.2rem;position:relative;overflow:hidden}
+.stat-card::before{content:'';position:absolute;top:0;right:0;width:3px;height:100%;border-radius:0 12px 12px 0}
+.stat-card.red::before{background:var(--red)}
+.stat-card.gold::before{background:var(--gold)}
+.stat-card.green::before{background:var(--green)}
+.stat-card.blue::before{background:var(--blue)}
+.stat-label{font-size:.75rem;color:var(--muted);margin-bottom:.4rem;letter-spacing:.5px}
+.stat-value{font-size:1.6rem;font-weight:900;line-height:1}
+.stat-sub{font-size:.72rem;color:var(--muted);margin-top:.35rem}
+.stat-icon{position:absolute;left:1rem;top:50%;transform:translateY(-50%);font-size:2rem;opacity:.12}
+
+/* ===== MENU MANAGER ===== */
+.section-header{display:flex;align-items:center;justify-content:space-between;margin-bottom:1.2rem}
+.section-header h2{font-size:1rem;font-weight:700}
+
+.cat-filter{display:flex;gap:.4rem;flex-wrap:wrap;margin-bottom:1.2rem}
+.cat-chip{padding:.4rem .9rem;border-radius:20px;font-size:.8rem;font-weight:700;cursor:pointer;background:var(--card);border:1px solid var(--border);color:var(--muted);transition:all .2s}
+.cat-chip:hover{border-color:var(--red);color:var(--text)}
+.cat-chip.active{background:var(--red);border-color:var(--red);color:#fff}
+
+.menu-table{width:100%;border-collapse:collapse}
+.menu-table th{font-size:.72rem;text-transform:uppercase;letter-spacing:1px;color:var(--muted);padding:.6rem 1rem;text-align:right;border-bottom:1px solid var(--border);font-weight:600}
+.menu-table td{padding:.8rem 1rem;border-bottom:1px solid rgba(255,255,255,.04);vertical-align:middle;font-size:.88rem}
+.menu-table tr:hover td{background:rgba(255,255,255,.02)}
+.menu-table tr:last-child td{border-bottom:none}
+
+.item-thumb{width:48px;height:48px;border-radius:8px;object-fit:cover;background:var(--subtle)}
+.item-name{font-weight:700;margin-bottom:.15rem}
+.item-cat{font-size:.75rem;color:var(--muted)}
+.price-cell{font-weight:700;color:var(--gold);font-size:.95rem}
+.price-input{
+  background:var(--card);border:1px solid var(--border);
+  color:var(--gold);font-family:var(--font);font-weight:700;font-size:.9rem;
+  padding:.35rem .65rem;border-radius:6px;width:110px;text-align:center;outline:none;
+  transition:border-color .2s;
+}
+.price-input:focus{border-color:var(--gold)}
+
+.availability-toggle{position:relative;width:38px;height:21px;cursor:pointer}
+.availability-toggle input{opacity:0;width:0;height:0}
+.av-slider{position:absolute;inset:0;background:#333;border-radius:21px;transition:.25s}
+.av-slider::before{content:'';position:absolute;width:15px;height:15px;background:#fff;border-radius:50%;bottom:3px;right:3px;transition:.25s}
+.availability-toggle input:checked+.av-slider{background:var(--green)}
+.availability-toggle input:checked+.av-slider::before{transform:translateX(-17px)}
+
+.action-btns{display:flex;gap:.4rem}
+.btn-edit{background:var(--blue-dim);color:var(--blue);border:1px solid rgba(59,130,246,.2)}
+.btn-edit:hover{background:var(--blue);color:#fff}
+.btn-del{background:var(--red-dim);color:var(--red);border:1px solid rgba(232,39,42,.2)}
+.btn-del:hover{background:var(--red);color:#fff}
+
+/* ===== OFFERS PANEL ===== */
+.offers-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(300px,1fr));gap:1rem}
+.offer-card{background:var(--card);border:1px solid var(--border);border-radius:12px;overflow:hidden;transition:border-color .2s}
+.offer-card:hover{border-color:rgba(255,184,0,.3)}
+.offer-card-header{padding:1rem 1.1rem;display:flex;align-items:center;justify-content:space-between;border-bottom:1px solid var(--border)}
+.offer-badge{font-size:.7rem;font-weight:700;padding:.2rem .6rem;border-radius:20px;letter-spacing:.5px}
+.badge-active{background:var(--green-dim);color:var(--green)}
+.badge-inactive{background:var(--subtle);color:var(--muted)}
+.badge-scheduled{background:var(--blue-dim);color:var(--blue)}
+.offer-title{font-weight:700;font-size:.95rem;margin-bottom:.2rem}
+.offer-desc{font-size:.8rem;color:var(--muted);margin-bottom:.8rem;line-height:1.5}
+.offer-meta{display:flex;gap:1rem;font-size:.75rem;color:var(--muted)}
+.offer-meta span{display:flex;align-items:center;gap:.25rem}
+.offer-card-footer{padding:.8rem 1.1rem;display:flex;gap:.5rem}
+
+/* DISCOUNT VISUAL */
+.discount-bubble{display:inline-flex;align-items:center;justify-content:center;width:52px;height:52px;border-radius:50%;font-weight:900;font-size:1rem;flex-shrink:0}
+.discount-pct{background:var(--gold-dim);color:var(--gold);border:2px solid rgba(255,184,0,.3)}
+.discount-free{background:var(--green-dim);color:var(--green);border:2px solid rgba(34,197,94,.3);font-size:.7rem}
+
+/* ===== MODAL ===== */
+.modal-backdrop{position:fixed;inset:0;background:rgba(0,0,0,.8);backdrop-filter:blur(6px);z-index:200;display:flex;align-items:center;justify-content:center;padding:1rem;opacity:0;pointer-events:none;transition:opacity .25s}
+.modal-backdrop.open{opacity:1;pointer-events:all}
+.modal{background:#1a1a1a;border:1px solid rgba(255,255,255,.1);border-radius:16px;width:100%;max-width:560px;max-height:90vh;overflow-y:auto;transform:translateY(20px) scale(.97);transition:transform .25s}
+.modal-backdrop.open .modal{transform:translateY(0) scale(1)}
+.modal-header{padding:1.2rem 1.5rem;border-bottom:1px solid var(--border);display:flex;align-items:center;justify-content:space-between}
+.modal-header h3{font-size:1rem;font-weight:700}
+.modal-close{background:rgba(255,255,255,.08);border:none;color:var(--text);width:30px;height:30px;border-radius:50%;cursor:pointer;font-size:.9rem;transition:background .2s}
+.modal-close:hover{background:var(--red)}
+.modal-body{padding:1.5rem}
+.modal-footer{padding:1rem 1.5rem;border-top:1px solid var(--border);display:flex;justify-content:flex-end;gap:.6rem}
+
+/* FORM */
+.form-row{display:grid;grid-template-columns:1fr 1fr;gap:1rem;margin-bottom:1rem}
+.form-row.full{grid-template-columns:1fr;margin-bottom:1rem}
+.form-group{display:flex;flex-direction:column;gap:.4rem}
+.form-group label{font-size:.78rem;font-weight:700;color:var(--muted);letter-spacing:.5px;text-transform:uppercase}
+.form-control{background:var(--card);border:1px solid var(--border);color:var(--text);font-family:var(--font);font-size:.9rem;padding:.7rem 1rem;border-radius:8px;outline:none;transition:border-color .2s;width:100%}
+.form-control:focus{border-color:var(--red)}
+.form-control::placeholder{color:#444}
+select.form-control{cursor:pointer}
+select.form-control option{background:#1a1a1a}
+textarea.form-control{resize:vertical;min-height:80px}
+
+.img-upload{border:2px dashed var(--border);border-radius:10px;padding:1.5rem;text-align:center;cursor:pointer;transition:border-color .2s;color:var(--muted);font-size:.85rem}
+.img-upload:hover{border-color:var(--red);color:var(--text)}
+.img-upload span{display:block;font-size:1.8rem;margin-bottom:.4rem}
+
+/* TOAST */
+.toast{position:fixed;bottom:1.5rem;left:50%;transform:translateX(-50%) translateY(60px);background:#1e1e1e;border:1px solid var(--border);color:var(--text);padding:.7rem 1.4rem;border-radius:30px;font-size:.88rem;font-weight:600;opacity:0;transition:all .3s;z-index:999;display:flex;align-items:center;gap:.5rem;pointer-events:none}
+.toast.show{opacity:1;transform:translateX(-50%) translateY(0)}
+.toast.success{border-color:var(--green);color:var(--green)}
+.toast.error{border-color:var(--red);color:var(--red)}
+
+/* EMPTY */
+.empty-state{text-align:center;padding:3rem;color:var(--muted)}
+.empty-state span{font-size:3rem;display:block;margin-bottom:.8rem}
+
+/* RESPONSIVE */
+@media(max-width:1024px){
+  .sidebar{width:200px}
+  .stats-row{grid-template-columns:repeat(2,1fr)}
+}
+@media(max-width:768px){
+  .sidebar{display:none}
+  .content{padding:1rem}
+  .stats-row{grid-template-columns:repeat(2,1fr)}
+  .form-row{grid-template-columns:1fr}
+}
+</style>
+</head>
+<body>
+
+<!-- SIDEBAR -->
+<aside class="sidebar">
+  <div class="sidebar-logo">
+    <img src="logo.jpg" alt="logo" onerror="this.style.display='none'"/>
+    <span>BEEF BURGER</span>
+  </div>
+
+  <nav>
+    <div class="nav-section">
+      <div class="nav-label">الرئيسية</div>
+      <div class="nav-item active" onclick="switchTab('dashboard',this)">
+        <span class="icon">📊</span> لوحة التحكم
+      </div>
+    </div>
+
+    <div class="nav-section">
+      <div class="nav-label">إدارة المحتوى</div>
+      <div class="nav-item" onclick="switchTab('menu',this)">
+        <span class="icon">🍔</span> القائمة
+      </div>
+      <div class="nav-item" onclick="switchTab('offers',this)">
+        <span class="icon">🏷️</span> العروض
+        <span class="nav-badge" id="offersCount">3</span>
+      </div>
+      <div class="nav-item" onclick="switchTab('categories',this)">
+        <span class="icon">📂</span> الفئات
+      </div>
+    </div>
+
+    <div class="nav-section">
+      <div class="nav-label">التشغيل</div>
+      <div class="nav-item" onclick="switchTab('orders',this)">
+        <span class="icon">📋</span> الطلبات
+        <span class="nav-badge" id="ordersCount">7</span>
+      </div>
+      <div class="nav-item" onclick="switchTab('settings',this)">
+        <span class="icon">⚙️</span> الإعدادات
+      </div>
+    </div>
+  </nav>
+
+  <div class="sidebar-footer">
+    <div class="store-status">
+      <span>المطعم مفتوح</span>
+      <label class="toggle">
+        <input type="checkbox" id="storeToggle" checked onchange="toggleStore(this)"/>
+        <span class="toggle-slider"></span>
+      </label>
+    </div>
+    <button class="btn btn-ghost btn-sm" style="width:100%" onclick="window.open('index.html','_blank')">
+      👁 معاينة الموقع
+    </button>
+  </div>
+</aside>
+
+<!-- MAIN -->
+<div class="main">
+  <!-- TOPBAR -->
+  <div class="topbar">
+    <h1 id="pageTitle">لوحة التحكم</h1>
+    <div class="topbar-actions">
+      <input class="search-box" type="text" placeholder="🔍 بحث سريع..." oninput="quickSearch(this.value)"/>
+      <button class="btn btn-ghost btn-icon" title="إشعارات">🔔</button>
+      <button class="btn btn-primary" id="topbarAction" onclick="openAddModal()">+ إضافة وجبة</button>
+    </div>
+  </div>
+
+  <!-- CONTENT -->
+  <div class="content">
+
+    <!-- ===== DASHBOARD ===== -->
+    <div class="panel active" id="panel-dashboard">
+      <div class="stats-row">
+        <div class="stat-card red">
+          <div class="stat-icon">📦</div>
+          <div class="stat-label">طلبات اليوم</div>
+          <div class="stat-value" id="s-orders">24</div>
+          <div class="stat-sub">↑ 12% مقارنةً بالأمس</div>
+        </div>
+        <div class="stat-card gold">
+          <div class="stat-icon">💰</div>
+          <div class="stat-label">إيرادات اليوم</div>
+          <div class="stat-value" id="s-revenue">147,500</div>
+          <div class="stat-sub">دينار عراقي</div>
+        </div>
+        <div class="stat-card green">
+          <div class="stat-icon">🍔</div>
+          <div class="stat-label">أكثر وجبة طلباً</div>
+          <div class="stat-value" style="font-size:1rem;padding-top:.3rem">برجر دجاج</div>
+          <div class="stat-sub">14 طلب اليوم</div>
+        </div>
+        <div class="stat-card blue">
+          <div class="stat-icon">⭐</div>
+          <div class="stat-label">التقييم العام</div>
+          <div class="stat-value">4.8</div>
+          <div class="stat-sub">من 5 — 312 تقييم</div>
+        </div>
+      </div>
+
+      <div style="display:grid;grid-template-columns:1fr 1fr;gap:1rem">
+        <div class="stat-card" style="border-right-color:var(--red)">
+          <div class="stat-label" style="margin-bottom:1rem">أداء الأسبوع الحالي</div>
+          <div id="miniChart" style="height:80px;display:flex;align-items:flex-end;gap:6px">
+          </div>
+          <div style="display:flex;justify-content:space-between;margin-top:.5rem;font-size:.7rem;color:var(--muted)">
+            <span>السبت</span><span>الأحد</span><span>الاثنين</span><span>الثلاثاء</span><span>الأربعاء</span><span>الخميس</span><span>الجمعة</span>
+          </div>
+        </div>
+        <div class="stat-card">
+          <div class="stat-label" style="margin-bottom:1rem">آخر الطلبات</div>
+          <div id="recentOrders"></div>
+        </div>
+      </div>
+    </div>
+
+    <!-- ===== MENU ===== -->
+    <div class="panel" id="panel-menu">
+      <div class="section-header">
+        <h2>إدارة القائمة <span style="color:var(--muted);font-weight:400;font-size:.85rem" id="menuCount"></span></h2>
+        <div style="display:flex;gap:.6rem">
+          <button class="btn btn-ghost btn-sm" onclick="exportMenu()">⬇ تصدير</button>
+          <button class="btn btn-primary btn-sm" onclick="openAddModal()">+ وجبة جديدة</button>
+        </div>
+      </div>
+
+      <div class="cat-filter" id="catFilter"></div>
+
+      <div style="background:var(--card);border:1px solid var(--border);border-radius:12px;overflow:hidden">
+        <table class="menu-table">
+          <thead>
+            <tr>
+              <th>الوجبة</th>
+              <th>الفئة</th>
+              <th>السعر (دينار)</th>
+              <th>الحالة</th>
+              <th>الطلبات</th>
+              <th>إجراءات</th>
+            </tr>
+          </thead>
+          <tbody id="menuTableBody"></tbody>
+        </table>
+      </div>
+    </div>
+
+    <!-- ===== OFFERS ===== -->
+    <div class="panel" id="panel-offers">
+      <div class="section-header">
+        <h2>العروض والخصومات</h2>
+        <button class="btn btn-primary btn-sm" onclick="openOfferModal()">+ عرض جديد</button>
+      </div>
+
+      <div class="tabs" style="margin-bottom:1.4rem">
+        <div class="tab active" onclick="filterOffers('all',this)">الكل <span class="tab-count" id="tc-all">3</span></div>
+        <div class="tab" onclick="filterOffers('active',this)">نشط <span class="tab-count" id="tc-active">1</span></div>
+        <div class="tab" onclick="filterOffers('scheduled',this)">مجدول <span class="tab-count" id="tc-scheduled">1</span></div>
+        <div class="tab" onclick="filterOffers('inactive',this)">منتهي <span class="tab-count" id="tc-inactive">1</span></div>
+      </div>
+
+      <div class="offers-grid" id="offersGrid"></div>
+    </div>
+
+    <!-- ===== CATEGORIES ===== -->
+    <div class="panel" id="panel-categories">
+      <div class="section-header">
+        <h2>إدارة الفئات</h2>
+        <button class="btn btn-primary btn-sm" onclick="openCatModal()">+ فئة جديدة</button>
+      </div>
+      <div id="catList" style="display:flex;flex-direction:column;gap:.6rem"></div>
+    </div>
+
+    <!-- ===== ORDERS ===== -->
+    <div class="panel" id="panel-orders">
+      <div class="section-header"><h2>الطلبات الأخيرة</h2></div>
+      <div id="ordersList" style="display:flex;flex-direction:column;gap:.6rem"></div>
+    </div>
+
+    <!-- ===== SETTINGS ===== -->
+    <div class="panel" id="panel-settings">
+      <div class="section-header"><h2>إعدادات المطعم</h2></div>
+      <div style="display:grid;grid-template-columns:1fr 1fr;gap:1.2rem;max-width:800px">
+
+        <div style="background:var(--card);border:1px solid var(--border);border-radius:12px;padding:1.4rem;grid-column:1/-1">
+          <h3 style="font-size:.9rem;margin-bottom:1rem;color:var(--muted);text-transform:uppercase;letter-spacing:1px;font-size:.75rem">معلومات المطعم</h3>
+          <div class="form-row">
+            <div class="form-group"><label>اسم المطعم</label><input class="form-control" value="BEEF BURGER"/></div>
+            <div class="form-group"><label>رقم الهاتف الأول</label><input class="form-control" value="07838300705"/></div>
+          </div>
+          <div class="form-row">
+            <div class="form-group"><label>رقم الهاتف الثاني</label><input class="form-control" value="07777047375"/></div>
+            <div class="form-group"><label>رقم الواتساب</label><input class="form-control" value="9647838300705"/></div>
+          </div>
+          <div class="form-row full">
+            <div class="form-group"><label>العنوان</label><input class="form-control" value="العبيدي — محلات الغزال فلكة الثانية"/></div>
+          </div>
+          <button class="btn btn-primary btn-sm" onclick="saveSettings()">💾 حفظ المعلومات</button>
+        </div>
+
+        <div style="background:var(--card);border:1px solid var(--border);border-radius:12px;padding:1.4rem">
+          <h3 style="font-size:.75rem;margin-bottom:1rem;color:var(--muted);text-transform:uppercase;letter-spacing:1px">أوقات العمل</h3>
+          <div id="workingHours"></div>
+        </div>
+
+        <div style="background:var(--card);border:1px solid var(--border);border-radius:12px;padding:1.4rem">
+          <h3 style="font-size:.75rem;margin-bottom:1rem;color:var(--muted);text-transform:uppercase;letter-spacing:1px">رابط واتساب التطبيق</h3>
+          <p style="font-size:.82rem;color:var(--muted);margin-bottom:1rem;line-height:1.6">غيّر رقم الواتساب الذي يستلم الطلبات في ملف app.js</p>
+          <div class="form-group" style="margin-bottom:.8rem"><label>رقم واتساب الطلبات</label>
+            <input class="form-control" id="waNumber" value="9647838300705"/>
+          </div>
+          <button class="btn btn-primary btn-sm" onclick="saveWA()">تحديث الرابط</button>
+        </div>
+      </div>
+    </div>
+
+  </div><!-- /content -->
+</div><!-- /main -->
+
+<!-- ===== ADD/EDIT ITEM MODAL ===== -->
+<div class="modal-backdrop" id="itemModal">
+  <div class="modal">
+    <div class="modal-header">
+      <h3 id="modalTitle">إضافة وجبة جديدة</h3>
+      <button class="modal-close" onclick="closeModal('itemModal')">✕</button>
+    </div>
+    <div class="modal-body">
+      <div class="img-upload" onclick="document.getElementById('imgInput').click()">
+        <span id="uploadIcon">📷</span>
+        <div id="uploadText">اضغط لرفع صورة الوجبة</div>
+        <input type="file" id="imgInput" accept="image/*" style="display:none" onchange="previewImg(this)"/>
+      </div>
+      <div style="height:.9rem"></div>
+      <div class="form-row">
+        <div class="form-group"><label>اسم الوجبة *</label><input class="form-control" id="f-name" placeholder="مثال: برجر دجاج"/></div>
+        <div class="form-group"><label>الفئة *</label>
+          <select class="form-control" id="f-cat">
+            <option value="">اختر الفئة</option>
+            <option value="burgers">🍔 البرغر</option>
+            <option value="wraps">🌯 الرولات</option>
+            <option value="rice">🍚 الريزو</option>
+            <option value="pizza">🍕 البيتزا</option>
+            <option value="extras">🍟 الإضافات</option>
+          </select>
+        </div>
+      </div>
+      <div class="form-row">
+        <div class="form-group"><label>السعر (دينار) *</label><input class="form-control" id="f-price" type="number" placeholder="5000"/></div>
+        <div class="form-group"><label>وقت التحضير</label>
+          <select class="form-control" id="f-time">
+            <option>5 دقائق</option><option>10 دقائق</option>
+            <option selected>15 دقيقة</option><option>20 دقيقة</option>
+            <option>25 دقيقة</option><option>30 دقيقة</option>
+          </select>
+        </div>
+      </div>
+      <div class="form-row full">
+        <div class="form-group"><label>وصف مختصر *</label><input class="form-control" id="f-short" placeholder="وصف قصير يظهر على الكارد"/></div>
+      </div>
+      <div class="form-row full">
+        <div class="form-group"><label>وصف كامل</label><textarea class="form-control" id="f-full" placeholder="وصف تفصيلي يظهر في نافذة التفاصيل"></textarea></div>
+      </div>
+      <div class="form-row full">
+        <div class="form-group"><label>المكوّنات (افصل بينها بفاصلة)</label><input class="form-control" id="f-ing" placeholder="لحم بقري, جبن شيدر, خس, طماطم"/></div>
+      </div>
+      <div class="form-row">
+        <div class="form-group"><label>السعرات الحرارية</label><input class="form-control" id="f-cal" placeholder="650 سعرة"/></div>
+        <div class="form-group"><label>رابط الصورة (اختياري)</label><input class="form-control" id="f-img" placeholder="https://..."/></div>
+      </div>
+    </div>
+    <div class="modal-footer">
+      <button class="btn btn-ghost" onclick="closeModal('itemModal')">إلغاء</button>
+      <button class="btn btn-primary" onclick="saveItem()">💾 حفظ الوجبة</button>
+    </div>
+  </div>
+</div>
+
+<!-- ===== OFFER MODAL ===== -->
+<div class="modal-backdrop" id="offerModal">
+  <div class="modal">
+    <div class="modal-header">
+      <h3>إضافة عرض جديد</h3>
+      <button class="modal-close" onclick="closeModal('offerModal')">✕</button>
+    </div>
+    <div class="modal-body">
+      <div class="form-row full">
+        <div class="form-group"><label>اسم العرض *</label><input class="form-control" id="o-name" placeholder="مثال: خصم نهاية الأسبوع"/></div>
+      </div>
+      <div class="form-row full">
+        <div class="form-group"><label>وصف العرض</label><input class="form-control" id="o-desc" placeholder="تفاصيل العرض للزبون"/></div>
+      </div>
+      <div class="form-row">
+        <div class="form-group"><label>نوع الخصم</label>
+          <select class="form-control" id="o-type" onchange="toggleDiscountFields(this.value)">
+            <option value="pct">نسبة مئوية (%)</option>
+            <option value="fixed">مبلغ ثابت (دينار)</option>
+            <option value="free">توصيل مجاني</option>
+            <option value="buy1get1">اشترِ 1 واحصل على 1</option>
+          </select>
+        </div>
+        <div class="form-group" id="discountValueGroup">
+          <label id="discountValueLabel">قيمة الخصم *</label>
+          <input class="form-control" id="o-value" type="number" placeholder="20"/>
+        </div>
+      </div>
+      <div class="form-row">
+        <div class="form-group"><label>تاريخ البدء</label><input class="form-control" id="o-start" type="date"/></div>
+        <div class="form-group"><label>تاريخ الانتهاء</label><input class="form-control" id="o-end" type="date"/></div>
+      </div>
+      <div class="form-row">
+        <div class="form-group"><label>الحد الأدنى للطلب (دينار)</label><input class="form-control" id="o-min" type="number" placeholder="0"/></div>
+        <div class="form-group"><label>الحالة</label>
+          <select class="form-control" id="o-status">
+            <option value="active">نشط الآن</option>
+            <option value="scheduled">مجدول</option>
+            <option value="inactive">معطّل</option>
+          </select>
+        </div>
+      </div>
+      <div class="form-row full">
+        <div class="form-group"><label>تطبّق على</label>
+          <select class="form-control" id="o-apply">
+            <option value="all">كل القائمة</option>
+            <option value="burgers">البرغر فقط</option>
+            <option value="wraps">الرولات فقط</option>
+            <option value="pizza">البيتزا فقط</option>
+          </select>
+        </div>
+      </div>
+    </div>
+    <div class="modal-footer">
+      <button class="btn btn-ghost" onclick="closeModal('offerModal')">إلغاء</button>
+      <button class="btn btn-primary" onclick="saveOffer()">💾 حفظ العرض</button>
+    </div>
+  </div>
+</div>
+
+<!-- TOAST -->
+<div class="toast" id="toast"></div>
+
+<script>
+// ============================================================
+//  DATA
+// ============================================================
+const CATEGORIES = [
+  {id:'burgers', label:'🍔 البرغر'},
+  {id:'wraps',   label:'🌯 الرولات'},
+  {id:'rice',    label:'🍚 الريزو'},
+  {id:'pizza',   label:'🍕 البيتزا'},
+  {id:'extras',  label:'🍟 الإضافات'},
+];
+
+const DAYS = ['السبت','الأحد','الاثنين','الثلاثاء','الأربعاء','الخميس','الجمعة'];
+
+// Load menu from localStorage or use defaults
+function loadMenu(){
+  const saved = localStorage.getItem('bb_menu');
+  if(saved) return JSON.parse(saved);
+  return [
+    {id:1, name:'برجر دجاج',    cat:'burgers', price:2500, time:'12 دقيقة', short:'برجر دجاج مشوي طازج',          full:'فيليه دجاج مشوي مع خس وطماطم', ingredients:'دجاج,خس,طماطم,مايونيز',    cal:'520 سعرة', img:'https://images.unsplash.com/photo-1565299507177-b0ac66763828?w=80&q=60', orders:45, available:true},
+    {id:2, name:'برجر لحم',     cat:'burgers', price:3500, time:'15 دقيقة', short:'باتي لحم بقري طازج مع جبن',    full:'لحم بقري مع جبن شيدر مذاب',    ingredients:'لحم,جبن,خس,طماطم,بصل',   cal:'650 سعرة', img:'https://images.unsplash.com/photo-1568901346375-23c9450c58cd?w=80&q=60', orders:38, available:true},
+    {id:3, name:'زنجر',         cat:'burgers', price:3000, time:'15 دقيقة', short:'دجاج مقرمش بتتبيلة الزنجر',    full:'زنجر مقرمش مع صلصة خاصة',      ingredients:'دجاج زنجر,خس,جبن,صلصة', cal:'600 سعرة', img:'https://images.unsplash.com/photo-1606755962773-d324e0a13086?w=80&q=60', orders:29, available:true},
+    {id:4, name:'دبل برجر',     cat:'burgers', price:5000, time:'18 دقيقة', short:'باتيّان لحم مع دبل جبن',        full:'دبل باتي مع BBQ',               ingredients:'لحم×2,جبن×2,BBQ',       cal:'950 سعرة', img:'https://images.unsplash.com/photo-1586190848861-99aa4a171e90?w=80&q=60', orders:22, available:true},
+    {id:5, name:'دبل زنجر',     cat:'burgers', price:5000, time:'18 دقيقة', short:'دبل فيليه زنجر مقرمش',         full:'دبل زنجر مع دبل جبن',           ingredients:'زنجر×2,جبن,خس',         cal:'850 سعرة', img:'https://images.unsplash.com/photo-1553979459-d2229ba7433b?w=80&q=60', orders:18, available:false},
+    {id:6, name:'فاهيتا دجاج',  cat:'wraps',   price:2000, time:'12 دقيقة', short:'دجاج مشوي في تورتيلا',         full:'فاهيتا دجاج مع فلفل ملون',      ingredients:'دجاج,فلفل,بصل,تورتيلا', cal:'480 سعرة', img:'https://images.unsplash.com/photo-1626700051175-6818013e1d4f?w=80&q=60', orders:31, available:true},
+    {id:7, name:'تويستر',       cat:'wraps',   price:2500, time:'12 دقيقة', short:'رول دجاج مقرمش بصلصة تويستر', full:'تويستر مع صلصة خاصة',           ingredients:'دجاج مقرمش,خس,جبن',     cal:'520 سعرة', img:'https://images.unsplash.com/photo-1550547660-d9450f859349?w=80&q=60', orders:25, available:true},
+    {id:8, name:'ريزو',         cat:'rice',    price:2500, time:'20 دقيقة', short:'أرز بسمتي مع دجاج مشوي',       full:'ريزو بسمتي مع صلصة كريمة',      ingredients:'أرز,دجاج,كريمة',        cal:'680 سعرة', img:'https://images.unsplash.com/photo-1603133872878-684f208fb84b?w=80&q=60', orders:20, available:true},
+    {id:9, name:'ريزو دبل',     cat:'rice',    price:4500, time:'25 دقيقة', short:'ريزو بحجم أكبر مع دبل دجاج',  full:'ريزو عائلي كبير',               ingredients:'أرز كبير,دجاج×2,كريمة', cal:'1100 سعرة',img:'https://images.unsplash.com/photo-1512058564366-18510be2db19?w=80&q=60', orders:12, available:true},
+    {id:10,name:'بيتزا',        cat:'pizza',   price:5000, time:'25 دقيقة', short:'بيتزا طازجة بمكوّنات متنوعة', full:'بيتزا بعجينة مقرمشة',           ingredients:'عجينة,صلصة,موتزاريلا',  cal:'800 سعرة', img:'https://images.unsplash.com/photo-1565299624946-b28f40a0ae38?w=80&q=60', orders:15, available:true},
+    {id:11,name:'ناكيت كرسبي',  cat:'extras',  price:1000, time:'8 دقائق',  short:'قطع دجاج مقرمشة',              full:'ناكيت ذهبية مقرمشة',            ingredients:'دجاج مقرمش,توابل',       cal:'320 سعرة', img:'https://images.unsplash.com/photo-1562967914-608f82629710?w=80&q=60', orders:55, available:true},
+    {id:12,name:'بطاطس كبير',   cat:'extras',  price:2000, time:'8 دقائق',  short:'بطاطس مقلية حجم كبير',         full:'بطاطس ذهبية مقرمشة',            ingredients:'بطاطس,زيت,ملح',         cal:'480 سعرة', img:'https://images.unsplash.com/photo-1541592106381-b31e9677c0e5?w=80&q=60', orders:60, available:true},
+    {id:13,name:'بيبسي',        cat:'extras',  price:500,  time:'فوري',     short:'مشروب بيبسي 330مل',            full:'بيبسي مثلجة بارده',             ingredients:'بيبسي 330مل',            cal:'150 سعرة', img:'https://images.unsplash.com/photo-1629203851122-3726ecdf080e?w=80&q=60', orders:70, available:true},
+  ];
+}
+
+let menuData = loadMenu();
+let currentEditId = null;
+let activeMenuCat = 'all';
+let currentOfferFilter = 'all';
+
+let offersData = JSON.parse(localStorage.getItem('bb_offers')||'null') || [
+  {id:1, name:'خصم الجمعة 20%',      desc:'خصم 20% على كل القائمة كل يوم جمعة', type:'pct',  value:20,   start:'2025-01-01', end:'2025-12-31', minOrder:0,    apply:'all',    status:'active'},
+  {id:2, name:'توصيل مجاني الأحد',   desc:'توصيل مجاني كل يوم أحد',             type:'free', value:0,    start:'2025-06-01', end:'2025-08-31', minOrder:5000, apply:'all',    status:'scheduled'},
+  {id:3, name:'خصم رمضان',           desc:'خصم رمضان الكريم على البرغر',         type:'pct',  value:15,   start:'2025-03-01', end:'2025-03-31', minOrder:0,    apply:'burgers',status:'inactive'},
+];
+
+// ============================================================
+//  NAV
+// ============================================================
+function switchTab(tab, el){
+  document.querySelectorAll('.nav-item').forEach(i=>i.classList.remove('active'));
+  el.classList.add('active');
+  document.querySelectorAll('.panel').forEach(p=>p.classList.remove('active'));
+  document.getElementById('panel-'+tab).classList.add('active');
+  const titles={dashboard:'لوحة التحكم',menu:'إدارة القائمة',offers:'العروض والخصومات',categories:'إدارة الفئات',orders:'الطلبات',settings:'الإعدادات'};
+  const actions={menu:'+ وجبة جديدة',offers:'+ عرض جديد',categories:'+ فئة جديدة'};
+  document.getElementById('pageTitle').textContent = titles[tab]||tab;
+  const btn = document.getElementById('topbarAction');
+  if(actions[tab]){ btn.textContent=actions[tab]; btn.style.display=''; btn.onclick = tab==='offers'?openOfferModal:tab==='categories'?openCatModal:openAddModal; }
+  else btn.style.display='none';
+  if(tab==='menu') renderMenu();
+  if(tab==='offers') renderOffers();
+  if(tab==='categories') renderCategories();
+  if(tab==='orders') renderOrders();
+  if(tab==='settings') renderSettings();
+  if(tab==='dashboard') renderDashboard();
+}
+
+// ============================================================
+//  DASHBOARD
+// ============================================================
+function renderDashboard(){
+  // Mini bar chart
+  const vals=[12,18,24,15,30,22,28];
+  const max=Math.max(...vals);
+  const chart=document.getElementById('miniChart');
+  chart.innerHTML=vals.map((v,i)=>`
+    <div style="flex:1;display:flex;flex-direction:column;align-items:center;gap:4px">
+      <span style="font-size:.65rem;color:var(--muted)">${v}</span>
+      <div style="width:100%;height:${(v/max)*70}px;background:${i===vals.length-1?'var(--red)':'rgba(232,39,42,.35)'};border-radius:4px 4px 0 0;transition:height .3s"></div>
+    </div>`).join('');
+
+  // Recent orders
+  const recent=[
+    {name:'محمد علي',   items:'برجر دجاج × 2', total:'5,000', status:'مكتمل',  color:'var(--green)'},
+    {name:'أحمد كريم',  items:'دبل برجر + بطاطس', total:'7,000', status:'جاري', color:'var(--gold)'},
+    {name:'سارة حسن',   items:'فاهيتا + بيبسي', total:'2,500', status:'جديد',   color:'var(--red)'},
+  ];
+  document.getElementById('recentOrders').innerHTML=recent.map(o=>`
+    <div style="display:flex;justify-content:space-between;align-items:center;padding:.5rem 0;border-bottom:1px solid var(--border);font-size:.82rem">
+      <div>
+        <div style="font-weight:700">${o.name}</div>
+        <div style="color:var(--muted);font-size:.75rem">${o.items}</div>
+      </div>
+      <div style="text-align:left">
+        <div style="color:var(--gold);font-weight:700">${o.total} د</div>
+        <div style="color:${o.color};font-size:.72rem;font-weight:700">${o.status}</div>
+      </div>
+    </div>`).join('');
+}
+
+// ============================================================
+//  MENU
+// ============================================================
+function saveMenu(){ localStorage.setItem('bb_menu', JSON.stringify(menuData)); }
+
+function renderMenu(){
+  // Category filter
+  const cf = document.getElementById('catFilter');
+  cf.innerHTML = `<span class="cat-chip ${activeMenuCat==='all'?'active':''}" onclick="filterMenuCat('all',this)">الكل (${menuData.length})</span>`
+    + CATEGORIES.map(c=>{
+      const count = menuData.filter(m=>m.cat===c.id).length;
+      return `<span class="cat-chip ${activeMenuCat===c.id?'active':''}" onclick="filterMenuCat('${c.id}',this)">${c.label} (${count})</span>`;
+    }).join('');
+
+  const filtered = activeMenuCat==='all' ? menuData : menuData.filter(m=>m.cat===activeMenuCat);
+  document.getElementById('menuCount').textContent = `— ${filtered.length} وجبة`;
+
+  const tbody = document.getElementById('menuTableBody');
+  if(!filtered.length){
+    tbody.innerHTML=`<tr><td colspan="6"><div class="empty-state"><span>🍽️</span><p>لا توجد وجبات في هذه الفئة</p></div></td></tr>`;
+    return;
+  }
+  tbody.innerHTML = filtered.map(item=>`
+    <tr id="row-${item.id}">
+      <td>
+        <div style="display:flex;align-items:center;gap:.8rem">
+          <img src="${item.img}" class="item-thumb" alt="${item.name}" onerror="this.src='data:image/svg+xml,<svg xmlns=%22http://www.w3.org/2000/svg%22 width=%2248%22 height=%2248%22><rect width=%2248%22 height=%2248%22 fill=%22%23333%22/><text x=%2224%22 y=%2232%22 text-anchor=%22middle%22 font-size=%2220%22>🍔</text></svg>'"/>
+          <div>
+            <div class="item-name">${item.name}</div>
+            <div class="item-cat">${item.short}</div>
+          </div>
+        </div>
+      </td>
+      <td><span style="background:var(--red-dim);color:var(--red);font-size:.72rem;font-weight:700;padding:.2rem .6rem;border-radius:8px">${CATEGORIES.find(c=>c.id===item.cat)?.label||item.cat}</span></td>
+      <td>
+        <input class="price-input" type="number" value="${item.price}" 
+          onchange="updatePrice(${item.id},this.value)"
+          onblur="flashSave(${item.id})"/>
+      </td>
+      <td>
+        <label class="availability-toggle">
+          <input type="checkbox" ${item.available?'checked':''} onchange="toggleAvail(${item.id},this.checked)"/>
+          <span class="av-slider"></span>
+        </label>
+      </td>
+      <td><span style="color:var(--muted);font-size:.85rem">${item.orders} طلب</span></td>
+      <td>
+        <div class="action-btns">
+          <button class="btn btn-sm btn-edit" onclick="openEditModal(${item.id})">✏️ تعديل</button>
+          <button class="btn btn-sm btn-del" onclick="deleteItem(${item.id})">🗑</button>
+        </div>
+      </td>
+    </tr>`).join('');
+}
+
+function filterMenuCat(cat, el){
+  activeMenuCat = cat;
+  document.querySelectorAll('.cat-chip').forEach(c=>c.classList.remove('active'));
+  el.classList.add('active');
+  renderMenu();
+}
+
+function updatePrice(id, val){
+  const item = menuData.find(m=>m.id===id);
+  if(item){ item.price = parseInt(val)||0; saveMenu(); }
+}
+
+function flashSave(id){
+  showToast('✅ تم حفظ السعر','success');
+}
+
+function toggleAvail(id, val){
+  const item = menuData.find(m=>m.id===id);
+  if(item){ item.available=val; saveMenu(); showToast(val?'✅ الوجبة متاحة الآن':'⛔ الوجبة أُخفيت من القائمة', val?'success':'error'); }
+}
+
+// ============================================================
+//  ITEM MODAL
+// ============================================================
+function openAddModal(){
+  currentEditId = null;
+  document.getElementById('modalTitle').textContent = 'إضافة وجبة جديدة';
+  ['f-name','f-short','f-full','f-ing','f-cal','f-img'].forEach(id=>document.getElementById(id).value='');
+  document.getElementById('f-price').value='';
+  document.getElementById('uploadIcon').textContent='📷';
+  document.getElementById('uploadText').textContent='اضغط لرفع صورة الوجبة';
+  openModal('itemModal');
+}
+
+function openEditModal(id){
+  const item = menuData.find(m=>m.id===id);
+  if(!item) return;
+  currentEditId = id;
+  document.getElementById('modalTitle').textContent = 'تعديل: '+item.name;
+  document.getElementById('f-name').value  = item.name;
+  document.getElementById('f-cat').value   = item.cat;
+  document.getElementById('f-price').value = item.price;
+  document.getElementById('f-time').value  = item.time;
+  document.getElementById('f-short').value = item.short;
+  document.getElementById('f-full').value  = item.full;
+  document.getElementById('f-ing').value   = item.ingredients;
+  document.getElementById('f-cal').value   = item.cal;
+  document.getElementById('f-img').value   = item.img;
+  document.getElementById('uploadIcon').textContent = '🖼️';
+  document.getElementById('uploadText').textContent = 'الصورة الحالية محفوظة — اضغط لتغييرها';
+  openModal('itemModal');
+}
+
+function saveItem(){
+  const name  = document.getElementById('f-name').value.trim();
+  const cat   = document.getElementById('f-cat').value;
+  const price = parseInt(document.getElementById('f-price').value)||0;
+  const time  = document.getElementById('f-time').value;
+  const short = document.getElementById('f-short').value.trim();
+  const full  = document.getElementById('f-full').value.trim();
+  const ing   = document.getElementById('f-ing').value.trim();
+  const cal   = document.getElementById('f-cal').value.trim()||'— سعرة';
+  const img   = document.getElementById('f-img').value.trim() || 'https://images.unsplash.com/photo-1568901346375-23c9450c58cd?w=80&q=60';
+
+  if(!name||!cat||!price||!short){ showToast('⚠️ يرجى ملء الحقول المطلوبة','error'); return; }
+
+  if(currentEditId){
+    const idx = menuData.findIndex(m=>m.id===currentEditId);
+    if(idx>-1) menuData[idx]={...menuData[idx],name,cat,price,time,short,full,ingredients:ing,cal,img};
+    showToast('✅ تم تعديل الوجبة','success');
+  } else {
+    menuData.push({id:Date.now(),name,cat,price,time,short,full,ingredients:ing,cal,img,orders:0,available:true});
+    showToast('✅ تم إضافة الوجبة','success');
+  }
+  saveMenu();
+  closeModal('itemModal');
+  renderMenu();
+}
+
+function deleteItem(id){
+  if(!confirm('هل أنت متأكد من حذف هذه الوجبة؟')) return;
+  menuData = menuData.filter(m=>m.id!==id);
+  saveMenu();
+  renderMenu();
+  showToast('🗑 تم حذف الوجبة','error');
+}
+
+function previewImg(input){
+  if(input.files && input.files[0]){
+    const reader = new FileReader();
+    reader.onload = e=>{
+      document.getElementById('uploadIcon').innerHTML=`<img src="${e.target.result}" style="width:80px;height:60px;object-fit:cover;border-radius:8px"/>`;
+      document.getElementById('uploadText').textContent='تم اختيار الصورة';
+      document.getElementById('f-img').value = e.target.result;
+    };
+    reader.readAsDataURL(input.files[0]);
+  }
+}
+
+// ============================================================
+//  OFFERS
+// ============================================================
+function saveOffers(){ localStorage.setItem('bb_offers', JSON.stringify(offersData)); }
+
+function renderOffers(){
+  const filtered = currentOfferFilter==='all' ? offersData : offersData.filter(o=>o.status===currentOfferFilter);
+  const grid = document.getElementById('offersGrid');
+  if(!filtered.length){
+    grid.innerHTML=`<div class="empty-state" style="grid-column:1/-1"><span>🏷️</span><p>لا توجد عروض في هذا القسم</p></div>`;
+    return;
+  }
+  grid.innerHTML = filtered.map(o=>{
+    const statusLabel={active:'نشط',scheduled:'مجدول',inactive:'منتهي'}[o.status];
+    const statusCls={active:'badge-active',scheduled:'badge-scheduled',inactive:'badge-inactive'}[o.status];
+    const discountText = o.type==='pct'?`${o.value}%`:o.type==='fixed'?`${o.value.toLocaleString()} د`:o.type==='free'?'مجاني':'1+1';
+    const bubbleClass = o.type==='free'||o.type==='buy1get1'?'discount-free':'discount-pct';
+    const applyText={all:'كل القائمة',burgers:'البرغر',wraps:'الرولات',pizza:'البيتزا'}[o.apply]||o.apply;
+    return `
+    <div class="offer-card">
+      <div class="offer-card-header">
+        <div style="display:flex;align-items:center;gap:.8rem">
+          <div class="discount-bubble ${bubbleClass}">${discountText}</div>
+          <div>
+            <div class="offer-title">${o.name}</div>
+            <div style="font-size:.75rem;color:var(--muted)">${applyText}</div>
+          </div>
+        </div>
+        <span class="offer-badge ${statusCls}">${statusLabel}</span>
+      </div>
+      <div style="padding:1rem 1.1rem">
+        <p class="offer-desc">${o.desc||'—'}</p>
+        <div class="offer-meta">
+          <span>📅 ${o.start||'—'} → ${o.end||'—'}</span>
+          ${o.minOrder>0?`<span>💰 الحد الأدنى ${o.minOrder.toLocaleString()} د</span>`:''}
+        </div>
+      </div>
+      <div class="offer-card-footer">
+        <button class="btn btn-sm btn-edit" onclick="toggleOfferStatus(${o.id})">${o.status==='active'?'⏸ إيقاف':'▶ تفعيل'}</button>
+        <button class="btn btn-sm btn-del" onclick="deleteOffer(${o.id})">🗑 حذف</button>
+      </div>
+    </div>`;
+  }).join('');
+
+  // Update counts
+  document.getElementById('tc-all').textContent = offersData.length;
+  document.getElementById('tc-active').textContent = offersData.filter(o=>o.status==='active').length;
+  document.getElementById('tc-scheduled').textContent = offersData.filter(o=>o.status==='scheduled').length;
+  document.getElementById('tc-inactive').textContent = offersData.filter(o=>o.status==='inactive').length;
+  document.getElementById('offersCount').textContent = offersData.filter(o=>o.status==='active').length;
+}
+
+function filterOffers(f, el){
+  currentOfferFilter=f;
+  document.querySelectorAll('.tabs .tab').forEach(t=>t.classList.remove('active'));
+  el.classList.add('active');
+  renderOffers();
+}
+
+function openOfferModal(){
+  ['o-name','o-desc','o-value','o-min'].forEach(id=>document.getElementById(id).value='');
+  document.getElementById('o-type').value='pct';
+  document.getElementById('o-status').value='active';
+  document.getElementById('o-apply').value='all';
+  const today=new Date().toISOString().split('T')[0];
+  document.getElementById('o-start').value=today;
+  document.getElementById('o-end').value='';
+  openModal('offerModal');
+}
+
+function toggleDiscountFields(type){
+  const grp=document.getElementById('discountValueGroup');
+  const lbl=document.getElementById('discountValueLabel');
+  if(type==='free'||type==='buy1get1'){grp.style.opacity='.4';grp.style.pointerEvents='none';}
+  else{grp.style.opacity='1';grp.style.pointerEvents='';lbl.textContent=type==='pct'?'نسبة الخصم (%)':'مبلغ الخصم (دينار)';}
+}
+
+function saveOffer(){
+  const name=document.getElementById('o-name').value.trim();
+  if(!name){showToast('⚠️ أدخل اسم العرض','error');return;}
+  offersData.push({
+    id:Date.now(),
+    name, desc:document.getElementById('o-desc').value.trim(),
+    type:document.getElementById('o-type').value,
+    value:parseInt(document.getElementById('o-value').value)||0,
+    start:document.getElementById('o-start').value,
+    end:document.getElementById('o-end').value,
+    minOrder:parseInt(document.getElementById('o-min').value)||0,
+    apply:document.getElementById('o-apply').value,
+    status:document.getElementById('o-status').value,
+  });
+  saveOffers(); closeModal('offerModal'); renderOffers();
+  showToast('✅ تم إضافة العرض','success');
+}
+
+function toggleOfferStatus(id){
+  const o=offersData.find(x=>x.id===id);
+  if(!o) return;
+  o.status = o.status==='active'?'inactive':'active';
+  saveOffers(); renderOffers();
+  showToast(o.status==='active'?'✅ العرض نشط الآن':'⏸ تم إيقاف العرض', o.status==='active'?'success':'error');
+}
+
+function deleteOffer(id){
+  if(!confirm('حذف هذا العرض؟')) return;
+  offersData=offersData.filter(o=>o.id!==id);
+  saveOffers(); renderOffers();
+  showToast('🗑 تم حذف العرض','error');
+}
+
+// ============================================================
+//  CATEGORIES
+// ============================================================
+function renderCategories(){
+  document.getElementById('catList').innerHTML = CATEGORIES.map(c=>`
+    <div style="background:var(--card);border:1px solid var(--border);border-radius:10px;padding:1rem 1.2rem;display:flex;align-items:center;justify-content:space-between">
+      <div style="display:flex;align-items:center;gap:.8rem">
+        <span style="font-size:1.5rem">${c.label.split(' ')[0]}</span>
+        <div>
+          <div style="font-weight:700">${c.label.substring(2)}</div>
+          <div style="font-size:.78rem;color:var(--muted)">${menuData.filter(m=>m.cat===c.id).length} وجبة</div>
+        </div>
+      </div>
+      <div style="display:flex;gap:.5rem">
+        <button class="btn btn-sm btn-ghost" onclick="filterMenuCatAndSwitch('${c.id}')">عرض الوجبات</button>
+      </div>
+    </div>`).join('');
+}
+
+function filterMenuCatAndSwitch(cat){
+  activeMenuCat=cat;
+  document.querySelector('.nav-item:nth-child(2) ~ .nav-item').click();
+  const menuNav=document.querySelectorAll('.nav-item')[2];
+  menuNav&&menuNav.click();
+}
+
+// ============================================================
+//  ORDERS (sample)
+// ============================================================
+function renderOrders(){
+  const orders=[
+    {id:'#1024',name:'محمد علي',   phone:'07701234567',items:'برجر دجاج × 2، بيبسي',             total:5500, status:'مكتمل', sc:'var(--green)',  time:'منذ 5 دقائق'},
+    {id:'#1023',name:'أحمد كريم',  phone:'07809876543',items:'دبل برجر، بطاطس كبير',             total:7000, status:'جاري',   sc:'var(--gold)',   time:'منذ 12 دقيقة'},
+    {id:'#1022',name:'سارة حسن',   phone:'07711112222',items:'فاهيتا دجاج، تويستر، بيبسي × 2',  total:7500, status:'جديد',   sc:'var(--red)',    time:'منذ 3 دقائق'},
+    {id:'#1021',name:'علي محمود',  phone:'07733334444',items:'ريزو دبل',                          total:4500, status:'مكتمل', sc:'var(--green)',  time:'منذ 22 دقيقة'},
+    {id:'#1020',name:'نور خالد',   phone:'07755556666',items:'بيتزا، ناكيت كرسبي',               total:6000, status:'ملغي',  sc:'var(--muted)',  time:'منذ 35 دقيقة'},
+  ];
+  document.getElementById('ordersList').innerHTML=orders.map(o=>`
+    <div style="background:var(--card);border:1px solid var(--border);border-radius:10px;padding:1rem 1.2rem;display:flex;align-items:center;justify-content:space-between;gap:1rem">
+      <div style="min-width:50px;font-weight:900;color:var(--muted);font-size:.85rem">${o.id}</div>
+      <div style="flex:1">
+        <div style="font-weight:700">${o.name} <span style="color:var(--muted);font-size:.8rem;font-weight:400">— ${o.phone}</span></div>
+        <div style="font-size:.8rem;color:var(--muted);margin-top:.2rem">${o.items}</div>
+      </div>
+      <div style="text-align:center">
+        <div style="font-weight:700;color:var(--gold)">${o.total.toLocaleString()} د</div>
+        <div style="font-size:.7rem;color:var(--muted)">${o.time}</div>
+      </div>
+      <div style="min-width:70px;text-align:center">
+        <span style="background:rgba(0,0,0,.3);color:${o.sc};font-size:.75rem;font-weight:700;padding:.25rem .7rem;border-radius:20px;border:1px solid ${o.sc}">${o.status}</span>
+      </div>
+    </div>`).join('');
+}
+
+// ============================================================
+//  SETTINGS
+// ============================================================
+function renderSettings(){
+  const hours=document.getElementById('workingHours');
+  if(!hours) return;
+  hours.innerHTML=DAYS.map(d=>`
+    <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:.6rem;font-size:.85rem">
+      <span style="min-width:60px;font-weight:600">${d}</span>
+      <input type="time" value="10:00" style="background:var(--card);border:1px solid var(--border);color:var(--text);padding:.3rem .5rem;border-radius:6px;font-size:.8rem;margin:0 .3rem;outline:none"/>
+      <span style="color:var(--muted)">—</span>
+      <input type="time" value="23:00" style="background:var(--card);border:1px solid var(--border);color:var(--text);padding:.3rem .5rem;border-radius:6px;font-size:.8rem;margin:0 .3rem;outline:none"/>
+      <label class="availability-toggle" style="margin-right:.3rem">
+        <input type="checkbox" checked/>
+        <span class="av-slider"></span>
+      </label>
+    </div>`).join('');
+}
+
+function saveSettings(){ showToast('✅ تم حفظ الإعدادات','success'); }
+
+function saveWA(){
+  const num=document.getElementById('waNumber').value.trim();
+  if(!num){showToast('⚠️ أدخل رقم الواتساب','error');return;}
+  showToast(`✅ رقم الواتساب: ${num} — حدّث app.js يدوياً`,'success');
+}
+
+// ============================================================
+//  UTILS
+// ============================================================
+function openModal(id){ document.getElementById(id).classList.add('open'); document.body.style.overflow='hidden'; }
+function closeModal(id){ document.getElementById(id).classList.remove('open'); document.body.style.overflow=''; }
+
+function showToast(msg, type=''){
+  const t=document.getElementById('toast');
+  t.textContent=msg; t.className='toast'+(type?' '+type:'');
+  t.classList.add('show');
+  setTimeout(()=>t.classList.remove('show'),2800);
+}
+
+function toggleStore(cb){
+  showToast(cb.checked?'✅ المطعم الآن مفتوح':'🔴 تم إغلاق المطعم مؤقتاً', cb.checked?'success':'error');
+}
+
+function quickSearch(val){
+  if(!val.trim()) return;
+  activeMenuCat='all';
+  const results=menuData.filter(m=>m.name.includes(val)||m.short.includes(val));
+  // If on menu panel highlight
+  const menu=document.getElementById('panel-menu');
+  if(menu.classList.contains('active')){
+    const rows=document.querySelectorAll('#menuTableBody tr');
+    rows.forEach(r=>{ r.style.opacity = r.querySelector('.item-name')?.textContent.includes(val)?'1':'.3'; });
+  }
+}
+
+function exportMenu(){
+  const rows=['الاسم,الفئة,السعر,متاح'];
+  menuData.forEach(m=>rows.push(`"${m.name}","${m.cat}",${m.price},${m.available?'نعم':'لا'}`));
+  const blob=new Blob(['\uFEFF'+rows.join('\n')],{type:'text/csv;charset=utf-8;'});
+  const a=document.createElement('a'); a.href=URL.createObjectURL(blob); a.download='menu.csv'; a.click();
+  showToast('✅ تم تصدير القائمة','success');
+}
+
+// Close modals on backdrop click
+document.querySelectorAll('.modal-backdrop').forEach(b=>{
+  b.addEventListener('click',e=>{ if(e.target===b) closeModal(b.id); });
+});
+document.addEventListener('keydown',e=>{ if(e.key==='Escape') document.querySelectorAll('.modal-backdrop.open').forEach(b=>closeModal(b.id)); });
+
+// Init
+renderDashboard();
+document.getElementById('topbarAction').style.display='';
+</script>
+</body>
+</html>
